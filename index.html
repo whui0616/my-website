@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실시간 코인 시세판</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .price-up { color: #22c55e; animation: pulse 1s; }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-gray-800 rounded-2xl shadow-2xl p-8 border border-gray-700">
+        <h1 class="text-3xl font-bold text-center mb-8 text-blue-400">Crypto Real-time Price</h1>
+        
+        <div class="space-y-6">
+            <!-- Bitcoin Card -->
+            <div class="bg-gray-700 p-6 rounded-xl flex justify-between items-center border-l-4 border-yellow-500">
+                <div>
+                    <p class="text-gray-400 text-sm">Bitcoin (BTC)</p>
+                    <p id="btc-price" class="text-2xl font-mono">Loading...</p>
+                </div>
+                <div class="text-3xl">₿</div>
+            </div>
+
+            <!-- Ethereum Card -->
+            <div class="bg-gray-700 p-6 rounded-xl flex justify-between items-center border-l-4 border-blue-500">
+                <div>
+                    <p class="text-gray-400 text-sm">Ethereum (ETH)</p>
+                    <p id="eth-price" class="text-2xl font-mono">Loading...</p>
+                </div>
+                <div class="text-3xl">Ξ</div>
+            </div>
+        </div>
+
+        <p class="text-center mt-8 text-gray-500 text-xs">
+            Data provided by CoinGecko API<br>
+            Updates every 5 seconds
+        </p>
+    </div>
+
+    <script>
+        async function fetchPrices() {
+            try {
+                // 코인게코 API 호출 (BTC, ETH 가격 가져오기)
+                const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd');
+                const data = await response.json();
+
+                const btcPrice = data.bitcoin.usd;
+                const ethPrice = data.ethereum.usd;
+
+                // 화면 업데이트
+                updateElement('btc-price', `$ ${btcPrice.toLocaleString()}`);
+                updateElement('eth-price', `$ ${ethPrice.toLocaleString()}`);
+
+            } catch (error) {
+                console.error('가격 가져오기 실패:', error);
+            }
+        }
+
+        function updateElement(id, text) {
+            const el = document.getElementById(id);
+            if (el.innerText !== text) {
+                el.innerText = text;
+                el.classList.add('price-up');
+                setTimeout(() => el.classList.remove('price-up'), 1000);
+            }
+        }
+
+        // 초기 실행
+        fetchPrices();
+        // 5초마다 자동 갱신 (실시간 업데이트 프로그램 구현)
+        setInterval(fetchPrices, 5000);
+    </script>
+</body>
+</html>
